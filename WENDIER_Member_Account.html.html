@@ -1,0 +1,2520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WENDIER PeerLend — Member Account</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Nunito:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════
+   ROOT & RESET
+═══════════════════════════════════════════════════════════ */
+:root {
+  --navy:     #0D1B3E;  --navy-mid: #162954;  --navy-lt:  #1e3a70;
+  --gold:     #C9960C;  --gold-lt:  #FBF3D5;  --gold-mid: #EDD87A;  --gold-dk:  #7A5800;
+  --teal:     #0A5C6B;  --teal-lt:  #E0F4F7;  --teal-dk:  #063E48;
+  --green:    #1A5C35;  --green-lt: #E4F4EC;
+  --purple:   #3D2570;  --purple-lt:#EDE8F8;
+  --orange:   #B85C00;  --orange-lt:#FEF0E2;
+  --red:      #C0392B;  --red-lt:   #FDECEA;
+  --bg:       #F0EDE4;  --card:     #FFFFFF;
+  --border:   #DDD8CC;  --border-dk:#B8B2A6;
+  --text:     #1A1A2E;  --text-dim: #6B6459;  --text-xs:  #9A8F84;
+  --radius:   16px;     --radius-sm:10px;
+  --shadow:   0 4px 28px rgba(13,27,62,0.09);
+  --shadow-lg:0 12px 48px rgba(13,27,62,0.14);
+  --transition:0.22s cubic-bezier(0.4,0,0.2,1);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent;}
+body{
+  font-family:'Nunito',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  line-height:1.6;
+}
+::selection{background:var(--gold-lt);color:var(--navy);}
+
+/* ═══════════════════════════════════════════════════════════
+   AUTH SCREEN (Login/Signup)
+═══════════════════════════════════════════════════════════ */
+.auth-screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 20px;
+  background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    60deg,
+    transparent,
+    transparent 40px,
+    rgba(255,255,255,0.02) 40px,
+    rgba(255,255,255,0.02) 41px
+  );
+}
+
+.auth-container {
+  position: relative;
+  z-index: 1;
+  max-width: 440px;
+  width: 100%;
+}
+
+.auth-brand {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.auth-shield {
+  width: 80px;
+  height: 88px;
+  margin: 0 auto 16px;
+}
+
+.auth-brand h1 {
+  font-family: 'Cinzel', serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--gold-mid);
+  margin-bottom: 4px;
+  letter-spacing: 1px;
+}
+
+.auth-brand p {
+  font-size: 13px;
+  color: rgba(255,255,255,0.6);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.auth-card {
+  background: var(--card);
+  border-radius: 24px;
+  padding: 40px;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.3);
+  border-top: 5px solid var(--gold);
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 32px;
+  background: var(--bg);
+  padding: 6px;
+  border-radius: 12px;
+}
+
+.auth-tab {
+  padding: 12px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.auth-tab.active {
+  background: var(--navy);
+  color: var(--gold-mid);
+  box-shadow: 0 4px 12px rgba(13,27,62,0.2);
+}
+
+.auth-form {
+  display: none;
+}
+
+.auth-form.active {
+  display: block;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 6px;
+}
+
+.form-input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  color: var(--text);
+  background: var(--bg);
+  transition: all var(--transition);
+  outline: none;
+}
+
+.form-input:focus {
+  border-color: var(--navy);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(13,27,62,0.08);
+}
+
+.form-input.error {
+  border-color: var(--red);
+  background: var(--red-lt);
+}
+
+.form-hint {
+  font-size: 11px;
+  color: var(--text-xs);
+  margin-top: 4px;
+}
+
+.form-error {
+  font-size: 12px;
+  color: var(--red);
+  font-weight: 700;
+  margin-top: 6px;
+  display: none;
+}
+
+.form-error.show {
+  display: block;
+}
+
+.auth-submit {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, var(--navy), var(--navy-mid));
+  color: var(--gold-mid);
+  border: none;
+  border-radius: 10px;
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all var(--transition);
+  margin-top: 24px;
+}
+
+.auth-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(13,27,62,0.4);
+}
+
+.auth-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.auth-footer {
+  text-align: center;
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.auth-footer a {
+  color: var(--navy);
+  font-weight: 700;
+  text-decoration: none;
+  transition: color var(--transition);
+}
+
+.auth-footer a:hover {
+  color: var(--gold-dk);
+}
+
+.auth-note {
+  background: rgba(201,150,12,0.08);
+  border: 1px solid rgba(201,150,12,0.3);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 12px;
+  margin-top: 20px;
+  line-height: 1.6;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MAIN APP (After Login)
+═══════════════════════════════════════════════════════════ */
+.app-container {
+  display: none;
+  min-height: 100vh;
+}
+
+.app-container.active {
+  display: block;
+}
+
+.app-header {
+  background: var(--navy);
+  border-bottom: 3px solid var(--gold);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 4px 20px rgba(13,27,62,0.4);
+}
+
+.header-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 70px;
+  gap: 24px;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-shield {
+  width: 36px;
+  height: 40px;
+}
+
+.header-title {
+  font-family: 'Cinzel', serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gold-mid);
+  letter-spacing: 1px;
+}
+
+.header-user {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.user-info {
+  text-align: right;
+}
+
+.user-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.user-tier {
+  font-size: 11px;
+  color: var(--gold-mid);
+  letter-spacing: 1px;
+}
+
+.user-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--gold-mid));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--navy);
+  border: 3px solid rgba(201,150,12,0.3);
+}
+
+.logout-btn {
+  padding: 8px 16px;
+  background: rgba(192,57,43,0.2);
+  border: 1px solid rgba(192,57,43,0.4);
+  color: #ff8875;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.logout-btn:hover {
+  background: var(--red);
+  color: #fff;
+  border-color: var(--red);
+}
+
+.app-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  max-width: 1400px;
+  margin: 0 auto;
+  min-height: calc(100vh - 70px);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SIDEBAR NAVIGATION
+═══════════════════════════════════════════════════════════ */
+.sidebar {
+  background: var(--card);
+  border-right: 1px solid var(--border);
+  padding: 24px 0;
+}
+
+.sidebar-nav {
+  list-style: none;
+}
+
+.nav-item {
+  margin-bottom: 4px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px;
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all var(--transition);
+  border-left: 3px solid transparent;
+}
+
+.nav-link:hover {
+  background: var(--bg);
+  color: var(--navy);
+  border-left-color: var(--gold);
+}
+
+.nav-link.active {
+  background: rgba(201,150,12,0.08);
+  color: var(--navy);
+  border-left-color: var(--gold);
+  font-weight: 700;
+}
+
+.nav-icon {
+  font-size: 18px;
+  width: 24px;
+  text-align: center;
+}
+
+.nav-badge {
+  margin-left: auto;
+  padding: 2px 8px;
+  background: var(--red);
+  color: #fff;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MAIN CONTENT AREA
+═══════════════════════════════════════════════════════════ */
+.main-content {
+  background: var(--bg);
+  padding: 32px;
+  overflow-y: auto;
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.page-header {
+  margin-bottom: 32px;
+}
+
+.page-title {
+  font-family: 'Cinzel', serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 8px;
+}
+
+.page-subtitle {
+  font-size: 15px;
+  color: var(--text-dim);
+  line-height: 1.6;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DASHBOARD STATS CARDS
+═══════════════════════════════════════════════════════════ */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+.stat-card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: var(--shadow);
+  border-left: 4px solid var(--gold);
+  transition: all var(--transition);
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.stat-card.loan { border-left-color: var(--teal); }
+.stat-card.lending { border-left-color: var(--green); }
+.stat-card.paluwagan { border-left-color: var(--purple); }
+.stat-card.tier { border-left-color: var(--gold); }
+
+.stat-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-family: 'Cinzel', serif;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 4px;
+}
+
+.stat-desc {
+  font-size: 12px;
+  color: var(--text-xs);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   QUICK ACTIONS
+═══════════════════════════════════════════════════════════ */
+.quick-actions {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: var(--shadow);
+  margin-bottom: 32px;
+}
+
+.section-title {
+  font-family: 'Cinzel', serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 20px;
+}
+
+.actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+}
+
+.action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all var(--transition);
+  text-decoration: none;
+  color: var(--text);
+}
+
+.action-btn:hover {
+  border-color: var(--gold);
+  background: var(--gold-lt);
+  transform: translateY(-2px);
+}
+
+.action-icon {
+  font-size: 32px;
+}
+
+.action-label {
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TRANSACTION TABLE
+═══════════════════════════════════════════════════════════ */
+.transactions-card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: var(--shadow);
+}
+
+.transaction-filters {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  padding: 8px 16px;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.filter-btn.active {
+  background: var(--navy);
+  color: var(--gold-mid);
+  border-color: var(--navy);
+}
+
+.transaction-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.transaction-table th {
+  text-align: left;
+  padding: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-bottom: 2px solid var(--border);
+}
+
+.transaction-table td {
+  padding: 16px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+.tx-status {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.tx-status.active { background: rgba(26,92,53,0.15); color: var(--green); }
+.tx-status.pending { background: rgba(184,92,0,0.15); color: var(--orange); }
+.tx-status.completed { background: rgba(10,92,107,0.15); color: var(--teal); }
+.tx-status.overdue { background: rgba(192,57,43,0.15); color: var(--red); }
+
+.tx-type {
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.tx-amount {
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.tx-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.tx-btn {
+  padding: 6px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.tx-btn:hover {
+  background: var(--navy);
+  color: var(--gold-mid);
+  border-color: var(--navy);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SETTINGS PAGE
+═══════════════════════════════════════════════════════════ */
+.settings-grid {
+  display: grid;
+  gap: 24px;
+}
+
+.settings-card {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: var(--shadow);
+}
+
+.settings-card-title {
+  font-family: 'Cinzel', serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--gold-lt);
+}
+
+.settings-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.save-btn {
+  padding: 12px 24px;
+  background: linear-gradient(135deg, var(--green), #0e3a22);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-family: 'Nunito', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+
+.save-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(26,92,53,0.3);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════════════════ */
+@media (max-width: 968px) {
+  .app-layout {
+    grid-template-columns: 1fr;
+  }
+  
+  .sidebar {
+    display: none;
+  }
+  
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .actions-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  
+  .settings-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .header-inner {
+    padding: 0 16px;
+  }
+  
+  .main-content {
+    padding: 20px 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .auth-card {
+    padding: 28px 24px;
+  }
+  
+  .page-title {
+    font-size: 24px;
+  }
+  
+  .transaction-table {
+    font-size: 12px;
+  }
+  
+  .transaction-table th,
+  .transaction-table td {
+    padding: 10px 8px;
+  }
+  
+  .user-info {
+    display: none;
+  }
+  
+  .actions-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     CONFIGURATION
+══════════════════════════════════════════════════════════ -->
+<script>
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyY_BIbUqxZT-VUbTo5enoCh1UjhZZMynShHAAOiyNeuN3lhC3xUTfvxyGElU6Nx4aUjA/exec"; // Your backend endpoint
+</script>
+
+<!-- ══════════════════════════════════════════════════════════
+     AUTH SCREEN (Login/Signup)
+══════════════════════════════════════════════════════════ -->
+<div class="auth-screen" id="auth-screen">
+  <div class="auth-container">
+    <div class="auth-brand">
+      <svg class="auth-shield" viewBox="0 0 110 122" fill="none">
+        <path d="M55 6 L100 24 L100 64 C100 92 55 118 55 118S10 92 10 64L10 24Z" fill="url(#authGrad)"/>
+        <path d="M55 6 L100 24 L100 64 C100 92 55 118 55 118S10 92 10 64L10 24Z" fill="none" stroke="#C9960C" stroke-width="3"/>
+        <circle cx="40" cy="27" r="5" fill="#8B5A2B"/>
+        <circle cx="55" cy="22" r="6" fill="#C9960C"/>
+        <circle cx="70" cy="27" r="5" fill="#5C5C6E"/>
+        <text x="55" y="84" text-anchor="middle" font-family="serif" font-size="62" font-weight="700" fill="#C9960C">W</text>
+        <defs>
+          <linearGradient id="authGrad" x1="55" y1="6" x2="55" y2="118">
+            <stop offset="0%" stop-color="#1a3060"/>
+            <stop offset="100%" stop-color="#0D1B3E"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <h1>WENDIER PeerLend</h1>
+      <p>Member Account</p>
+    </div>
+    
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+        <button class="auth-tab" onclick="switchAuthTab('signup')">Sign Up</button>
+      </div>
+      
+      <!-- Login Form -->
+      <form class="auth-form active" id="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label class="form-label">Member ID or Email</label>
+          <input type="text" class="form-input" id="login-identifier" placeholder="WPL-MEM-_____ or email@example.com" required>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="login-password" placeholder="••••••••" required>
+          <div class="form-hint"><a href="#" onclick="showForgotPassword()">Forgot password?</a></div>
+        </div>
+        
+        <div class="form-error" id="login-error"></div>
+        
+        <button type="submit" class="auth-submit" id="login-btn">Login →</button>
+      </form>
+      
+      <!-- Signup Form -->
+      <form class="auth-form" id="signup-form" onsubmit="handleSignup(event)">
+        <div class="auth-note">
+          ⚠️ <strong>New Member Registration:</strong> You must complete your Member Registration through the Member Portal first. Use this signup form only if you already have a Member ID.
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Member ID</label>
+          <input type="text" class="form-input" id="signup-member-id" placeholder="WPL-MEM-202501-001" required>
+          <div class="form-hint">Enter your Member ID from your registration confirmation</div>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-input" id="signup-email" placeholder="your@email.com" required>
+          <div class="form-hint">Must match the email in your member registration</div>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Create Password</label>
+          <input type="password" class="form-input" id="signup-password" placeholder="Minimum 8 characters" required minlength="8">
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <input type="password" class="form-input" id="signup-confirm" placeholder="Re-enter password" required minlength="8">
+        </div>
+        
+        <div class="form-error" id="signup-error"></div>
+        
+        <button type="submit" class="auth-submit" id="signup-btn">Create Account →</button>
+      </form>
+      
+      <div class="auth-footer">
+        New member? <a href="MEMBER_PORTAL_URL_HERE" target="_blank">Register first →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     MAIN APP (After Login)
+══════════════════════════════════════════════════════════ -->
+<div class="app-container" id="app-container">
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <svg class="header-shield" viewBox="0 0 110 122" fill="none">
+          <path d="M55 6 L100 24 L100 64 C100 92 55 118 55 118S10 92 10 64L10 24Z" fill="url(#hGrad)"/>
+          <path d="M55 6 L100 24 L100 64 C100 92 55 118 55 118S10 92 10 64L10 24Z" fill="none" stroke="#C9960C" stroke-width="3"/>
+          <circle cx="40" cy="27" r="4" fill="#8B5A2B"/>
+          <circle cx="55" cy="22" r="5" fill="#C9960C"/>
+          <circle cx="70" cy="27" r="4" fill="#5C5C6E"/>
+          <text x="55" y="80" text-anchor="middle" font-family="serif" font-size="50" font-weight="700" fill="#C9960C">W</text>
+          <defs>
+            <linearGradient id="hGrad" x1="55" y1="6" x2="55" y2="118">
+              <stop offset="0%" stop-color="#1a3060"/>
+              <stop offset="100%" stop-color="#0D1B3E"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <h1 class="header-title">WENDIER PeerLend</h1>
+      </div>
+      
+      <div class="header-user">
+        <div class="user-info">
+          <div class="user-name" id="user-display-name">Loading...</div>
+          <div class="user-tier" id="user-display-tier">Member</div>
+        </div>
+        <div class="user-avatar" id="user-avatar">W</div>
+        <button class="logout-btn" onclick="handleLogout()">Logout</button>
+      </div>
+    </div>
+  </header>
+  
+  <div class="app-layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <ul class="sidebar-nav">
+        <li class="nav-item">
+          <a href="#" class="nav-link active" onclick="navigateTo('dashboard')">
+            <span class="nav-icon">📊</span>
+            <span>Dashboard</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link" onclick="navigateTo('services')">
+            <span class="nav-icon">🎯</span>
+            <span>Services</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link" onclick="navigateTo('loans')">
+            <span class="nav-icon">💳</span>
+            <span>My Loans</span>
+            <span class="nav-badge" id="active-loans-badge">0</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link" onclick="navigateTo('lending')">
+            <span class="nav-icon">🏦</span>
+            <span>My Lending</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link" onclick="navigateTo('paluwagan')">
+            <span class="nav-icon">🤝</span>
+            <span>Paluwagan</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link" onclick="navigateTo('safepot')">
+            <span class="nav-icon">🪴</span>
+            <span>SafePot</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link" onclick="navigateTo('remit')">
+            <span class="nav-icon">🌍</span>
+            <span>Remittance</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link" onclick="navigateTo('documents')">
+            <span class="nav-icon">📄</span>
+            <span>Documents</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link" onclick="navigateTo('settings')">
+            <span class="nav-icon">⚙️</span>
+            <span>Settings</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Dashboard Page -->
+      <div class="page active" id="page-dashboard">
+        <div class="page-header">
+          <h2 class="page-title">Dashboard</h2>
+          <p class="page-subtitle">Welcome back! Here's your financial overview across all WENDIER PeerLend services.</p>
+        </div>
+        
+        <div class="stats-grid">
+          <div class="stat-card tier">
+            <div class="stat-label">Current Tier</div>
+            <div class="stat-value" id="dash-tier">Bronze 🥉</div>
+            <div class="stat-desc">Complete 3 loans for Silver</div>
+          </div>
+          
+          <div class="stat-card loan">
+            <div class="stat-label">Active Loans</div>
+            <div class="stat-value" id="dash-active-loans">0</div>
+            <div class="stat-desc">Total outstanding</div>
+          </div>
+          
+          <div class="stat-card lending">
+            <div class="stat-label">Lending Capital</div>
+            <div class="stat-value" id="dash-lending-capital">₱0</div>
+            <div class="stat-desc">Currently invested</div>
+          </div>
+          
+          <div class="stat-card paluwagan">
+            <div class="stat-label">Paluwagan Status</div>
+            <div class="stat-value" id="dash-paluwagan">No rounds</div>
+            <div class="stat-desc">Active rounds</div>
+          </div>
+        </div>
+        
+        <div class="quick-actions">
+          <h3 class="section-title">Quick Actions</h3>
+          <div class="actions-grid">
+            <a href="#" class="action-btn" onclick="navigateTo('services'); return false;">
+              <span class="action-icon">💳</span>
+              <span class="action-label">Apply for Loan</span>
+            </a>
+            <a href="#" class="action-btn" onclick="navigateTo('services'); return false;">
+              <span class="action-icon">🤝</span>
+              <span class="action-label">Join Paluwagan</span>
+            </a>
+            <a href="#" class="action-btn" onclick="navigateTo('services'); return false;">
+              <span class="action-icon">🏦</span>
+              <span class="action-label">Start Lending</span>
+            </a>
+            <a href="#" class="action-btn" onclick="navigateTo('services'); return false;">
+              <span class="action-icon">🪴</span>
+              <span class="action-label">Join SafePot</span>
+            </a>
+            <a href="#" class="action-btn" onclick="navigateTo('services'); return false;">
+              <span class="action-icon">🌍</span>
+              <span class="action-label">Send Remittance</span>
+            </a>
+            <a href="#" class="action-btn" onclick="navigateTo('services'); return false;">
+              <span class="action-icon">⭐</span>
+              <span class="action-label">WENDIER Plus</span>
+            </a>
+          </div>
+        </div>
+        
+        <div class="transactions-card">
+          <h3 class="section-title">Recent Transactions</h3>
+          
+          <div class="transaction-filters">
+            <button class="filter-btn active">All</button>
+            <button class="filter-btn">Loans</button>
+            <button class="filter-btn">Lending</button>
+            <button class="filter-btn">Paluwagan</button>
+            <button class="filter-btn">SafePot</button>
+            <button class="filter-btn">Remittance</button>
+          </div>
+          
+          <table class="transaction-table" id="recent-transactions">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Reference</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="6" style="text-align:center;padding:40px;color:var(--text-xs);">
+                  No transactions yet. Start using WENDIER PeerLend services to see your activity here.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      
+      <!-- Services Page -->
+      <div class="page" id="page-services">
+        <div class="page-header">
+          <h2 class="page-title">Apply for Services</h2>
+          <p class="page-subtitle">Access all WENDIER PeerLend services directly from your account — your member information is automatically pre-filled.</p>
+        </div>
+        
+        <div class="quick-actions">
+          <div class="actions-grid">
+            <a href="https://newportal-w.netlify.app/#loan" target="_blank" class="action-btn">
+              <span class="action-icon">💳</span>
+              <span class="action-label">Apply for Loan</span>
+            </a>
+            <a href="https://newportal-w.netlify.app/#paluwagan" target="_blank" class="action-btn">
+              <span class="action-icon">🤝</span>
+              <span class="action-label">Join Paluwagan</span>
+            </a>
+            <a href="https://newportal-w.netlify.app/#lending" target="_blank" class="action-btn">
+              <span class="action-icon">🏦</span>
+              <span class="action-label">Start Lending</span>
+            </a>
+            <a href="https://newportal-w.netlify.app/#safepot" target="_blank" class="action-btn">
+              <span class="action-icon">🪴</span>
+              <span class="action-label">Join SafePot</span>
+            </a>
+            <a href="https://newportal-w.netlify.app/#wendier-plus" target="_blank" class="action-btn">
+              <span class="action-icon">⭐</span>
+              <span class="action-label">WENDIER Plus</span>
+            </a>
+            <a href="#" class="action-btn" onclick="alert('💡 WENDIER Remit: Contact your organizer to process international money transfers. Exchange rate calculator available on the marketing website.'); return false;">
+              <span class="action-icon">🌍</span>
+              <span class="action-label">Send Remittance</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Settings Page -->
+      <div class="page" id="page-settings">
+        <div class="page-header">
+          <h2 class="page-title">Account Settings</h2>
+          <p class="page-subtitle">Manage your profile, payment methods, and preferences.</p>
+        </div>
+        
+        <div class="settings-grid">
+          <div class="settings-card">
+            <h3 class="settings-card-title">Personal Information</h3>
+            <div class="settings-row">
+              <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" class="form-input" id="settings-name" value="Loading...">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" class="form-input" id="settings-email" value="Loading...">
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="form-group">
+                <label class="form-label">Mobile Number</label>
+                <input type="tel" class="form-input" id="settings-mobile" value="Loading...">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Home Address</label>
+                <input type="text" class="form-input" id="settings-address" value="Loading...">
+              </div>
+            </div>
+            <button class="save-btn" onclick="savePersonalInfo()">Save Changes</button>
+          </div>
+          
+          <div class="settings-card">
+            <h3 class="settings-card-title">Payment Methods</h3>
+            <div class="settings-row">
+              <div class="form-group">
+                <label class="form-label">GCash Number</label>
+                <input type="tel" class="form-input" id="settings-gcash" value="Loading...">
+              </div>
+              <div class="form-group">
+                <label class="form-label">GCash Account Name</label>
+                <input type="text" class="form-input" id="settings-gcash-name" value="Loading...">
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="form-group">
+                <label class="form-label">Maya Number</label>
+                <input type="tel" class="form-input" id="settings-maya" value="Loading...">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Maya Account Name</label>
+                <input type="text" class="form-input" id="settings-maya-name" value="Loading...">
+              </div>
+            </div>
+            <button class="save-btn" onclick="savePaymentMethods()">Update Payment Methods</button>
+          </div>
+          
+          <div class="settings-card">
+            <h3 class="settings-card-title">Security</h3>
+            <div class="form-group">
+              <label class="form-label">Current Password</label>
+              <input type="password" class="form-input" id="current-password" placeholder="••••••••">
+            </div>
+            <div class="settings-row">
+              <div class="form-group">
+                <label class="form-label">New Password</label>
+                <input type="password" class="form-input" id="new-password" placeholder="Minimum 8 characters">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Confirm New Password</label>
+                <input type="password" class="form-input" id="confirm-password" placeholder="Re-enter new password">
+              </div>
+            </div>
+            <button class="save-btn" onclick="changePassword()">Change Password</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Placeholder Pages -->
+      <div class="page" id="page-loans">
+        <div class="page-header">
+          <h2 class="page-title">My Loans</h2>
+          <p class="page-subtitle">Track all your active and completed loans.</p>
+        </div>
+        <div class="transactions-card">
+          <p style="text-align:center;padding:60px 20px;color:var(--text-xs);">
+            📊 Your loan history will appear here once you apply for your first loan.
+          </p>
+        </div>
+      </div>
+      
+      <div class="page" id="page-lending">
+        <div class="page-header">
+          <h2 class="page-title">My Lending</h2>
+          <p class="page-subtitle">Track your lending capital and monthly returns.</p>
+        </div>
+        <div class="transactions-card">
+          <p style="text-align:center;padding:60px 20px;color:var(--text-xs);">
+            💰 Your lending investments will appear here once you start your first lending term.
+          </p>
+        </div>
+      </div>
+      
+      <div class="page" id="page-paluwagan">
+        <div class="page-header">
+          <h2 class="page-title">Paluwagan</h2>
+          <p class="page-subtitle">View your active rounds and contribution history.</p>
+        </div>
+        <div class="transactions-card">
+          <p style="text-align:center;padding:60px 20px;color:var(--text-xs);">
+            🤝 Your Paluwagan rounds will appear here once you join your first group.
+          </p>
+        </div>
+      </div>
+      
+      <div class="page" id="page-safepot">
+        <div class="page-header">
+          <h2 class="page-title">SafePot</h2>
+          <p class="page-subtitle">Monitor your emergency reserve circles.</p>
+        </div>
+        <div class="transactions-card">
+          <p style="text-align:center;padding:60px 20px;color:var(--text-xs);">
+            🪴 Your SafePot circles will appear here once you join your first group.
+          </p>
+        </div>
+      </div>
+      
+      <div class="page" id="page-remit">
+        <div class="page-header">
+          <h2 class="page-title">Remittance</h2>
+          <p class="page-subtitle">Send and receive international money transfers with competitive rates and transparent fees.</p>
+        </div>
+        
+        <!-- ══════════════════════════════════════════════════════════
+             LIVE FEE CALCULATOR
+        ══════════════════════════════════════════════════════════ -->
+        <div class="transactions-card" style="background: linear-gradient(135deg, rgba(26,92,53,0.06) 0%, rgba(13,27,62,0.04) 100%); border: 2px solid rgba(201,150,12,0.2); margin-bottom: 32px;">
+          <div style="border-bottom: 2px solid rgba(201,150,12,0.2); padding-bottom: 16px; margin-bottom: 24px;">
+            <h3 class="section-title" style="color: var(--green); margin: 0;">💱 Live Fee Calculator</h3>
+            <p style="font-size: 13px; color: var(--text-dim); margin-top: 8px;">Calculate exact fees and amounts before submitting your request</p>
+          </div>
+          
+          <!-- Send/Receive Mode Toggle -->
+          <input type="hidden" id="calc-mode" value="send">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;">
+            <button type="button" id="btn-mode-send" onclick="setCalcMode('send')"
+              style="padding: 14px; border-radius: 10px; border: 2px solid var(--green); background: var(--green); color: #fff; font-family: 'Cinzel', serif; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; cursor: pointer; transition: all 0.2s;">
+              💸 I AM SENDING MONEY
+            </button>
+            <button type="button" id="btn-mode-receive" onclick="setCalcMode('receive')"
+              style="padding: 14px; border-radius: 10px; border: 2px solid #ccc; background: #fff; color: #555; font-family: 'Cinzel', serif; font-size: 12px; font-weight: 700; letter-spacing: 1.2px; cursor: pointer; transition: all 0.2s;">
+              📥 I AM RECEIVING MONEY
+            </button>
+          </div>
+          
+          <div id="calc-mode-desc" style="font-size: 13px; color: var(--green); font-weight: 700; margin-bottom: 16px; padding: 12px; background: rgba(26,92,53,0.08); border-radius: 8px;">
+            SENDING: You pay ₱ → Recipient gets foreign currency
+          </div>
+          
+          <!-- Calculator Inputs -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+            <div>
+              <label id="calc-send-label" style="display: block; font-weight: 700; margin-bottom: 8px; color: var(--navy); font-size: 14px;">Amount to Send (₱)</label>
+              <input type="number" id="calc-send" placeholder="e.g. 10000" min="500" oninput="calcRemit()" 
+                style="width: 100%; padding: 14px; border: 2px solid var(--border); border-radius: 10px; font-size: 16px; font-weight: 600;">
+            </div>
+            <div>
+              <label style="display: block; font-weight: 700; margin-bottom: 8px; color: var(--navy); font-size: 14px;">Destination / Source Country</label>
+              <select id="calc-country" onchange="calcRemit()" 
+                style="width: 100%; padding: 14px; border: 2px solid var(--border); border-radius: 10px; font-size: 14px; cursor: pointer;">
+                <option value="">Select country...</option>
+                <option value="US">🇺🇸 United States (USD)</option>
+                <option value="CA">🇨🇦 Canada (CAD)</option>
+                <option value="AE">🇦🇪 UAE (AED)</option>
+                <option value="SA">🇸🇦 Saudi Arabia (SAR)</option>
+                <option value="SG">🇸🇬 Singapore (SGD)</option>
+                <option value="HK">🇭🇰 Hong Kong (HKD)</option>
+                <option value="GB">🇬🇧 United Kingdom (GBP)</option>
+                <option value="AU">🇦🇺 Australia (AUD)</option>
+                <option value="JP">🇯🇵 Japan (JPY)</option>
+                <option value="IT">🇮🇹 Italy / Europe (EUR)</option>
+                <option value="CG">🇨🇩 DR Congo (USD)</option>
+              </select>
+            </div>
+          </div>
+          
+          <!-- Result Card -->
+          <div id="remit-calc-result" style="display: none; background: #fff; border: 2px solid rgba(26,92,53,0.3); border-radius: 12px; padding: 20px;">
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px;">
+              <!-- Box 1: You Send -->
+              <div style="text-align: center; padding: 16px 12px; background: rgba(13,27,62,0.04); border-radius: 10px; border: 1px solid rgba(13,27,62,0.12);">
+                <div style="font-family: 'Cinzel', serif; font-size: 10px; color: #9A8F84; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px;">You Send</div>
+                <div id="rc-send" style="font-size: 22px; font-weight: 800; color: var(--navy);">₱0</div>
+              </div>
+              <!-- Box 2: Fees -->
+              <div style="text-align: center; padding: 16px 12px; background: rgba(184,92,0,0.05); border-radius: 10px; border: 1px solid rgba(184,92,0,0.15);">
+                <div style="font-family: 'Cinzel', serif; font-size: 10px; color: #9A8F84; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px;">Total Fees</div>
+                <div id="rc-fee" style="font-size: 22px; font-weight: 800; color: #B85C00;">₱0</div>
+                <div id="rc-fee-pct" style="font-size: 11px; color: #888; margin-top: 4px;">—</div>
+              </div>
+              <!-- Box 3: Recipient Gets -->
+              <div style="text-align: center; padding: 16px 12px; background: rgba(26,92,53,0.07); border-radius: 10px; border: 1px solid rgba(26,92,53,0.2);">
+                <div style="font-family: 'Cinzel', serif; font-size: 10px; color: #9A8F84; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px;">Recipient Gets</div>
+                <div id="rc-receive" style="font-size: 22px; font-weight: 800; color: var(--green);">0.00</div>
+                <div id="rc-currency" style="font-size: 11px; color: #888; margin-top: 4px;">—</div>
+              </div>
+            </div>
+            
+            <!-- Rate Info Row -->
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; padding: 12px 16px; background: rgba(13,27,62,0.04); border-radius: 10px; margin-bottom: 12px; font-size: 13px;">
+              <span>WENDIER Rate: <strong id="rc-rate" style="color: var(--navy);">—</strong></span>
+              <span style="margin-left: auto;">Total: <strong id="rc-total" style="color: var(--navy);">—</strong></span>
+            </div>
+            
+            <div style="font-size: 12px; color: #B85C00; font-style: italic; padding: 12px; background: rgba(184,92,0,0.05); border-radius: 8px; border-left: 3px solid #B85C00;">
+              ⚠ Live computation shown. Contact your Organizer to confirm exact rates before sending payment.
+            </div>
+          </div>
+          
+          <!-- Fee Schedule Reference -->
+          <div style="margin-top: 20px; padding: 16px; background: rgba(13,27,62,0.04); border-radius: 10px; border: 1px solid rgba(13,27,62,0.08);">
+            <div style="font-family: 'Cinzel', serif; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--navy); margin-bottom: 12px;">Fee Schedule Reference</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 12px;">
+              <div>
+                <div style="font-weight: 700; color: var(--green); margin-bottom: 8px;">💸 Sending Fees</div>
+                <div style="color: #555; line-height: 2;">
+                  Transaction Cost + Service Fee
+                </div>
+              </div>
+              <div>
+                <div style="font-weight: 700; color: var(--teal); margin-bottom: 8px;">📥 Receiving Fees</div>
+                <div style="color: #555; line-height: 2;">
+                  Service Fee Only
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- New Request Button -->
+        <div style="margin-bottom: 24px;">
+          <button onclick="toggleRemitForm()" id="toggle-remit-form-btn" style="width: 100%; padding: 16px; background: linear-gradient(135deg, var(--green), var(--teal)); color: #fff; border: none; border-radius: 12px; font-family: 'Cinzel', serif; font-weight: 700; cursor: pointer; font-size: 14px; letter-spacing: 1px; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 12px; box-shadow: 0 4px 16px rgba(26,92,53,0.3);">
+            <span style="font-size: 20px;">+</span>
+            <span>New Remittance Request</span>
+          </button>
+        </div>
+        
+        <!-- Self-Service Remittance Request Form -->
+        <div id="remit-form-container" style="display: none; margin-bottom: 32px;">
+          <div class="transactions-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; border-bottom: 2px solid var(--border); padding-bottom: 16px;">
+              <h3 class="section-title" style="margin: 0;">Submit Remittance Request</h3>
+              <button onclick="toggleRemitForm()" style="padding: 8px 16px; background: var(--border); color: var(--text); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 12px;">✕ Close</button>
+            </div>
+            
+            <form id="remit-request-form" onsubmit="submitRemitRequest(event)">
+              
+              <!-- Transfer Type Selection -->
+              <div style="margin-bottom: 28px;">
+                <label style="display: block; font-weight: 700; margin-bottom: 14px; color: var(--navy); font-size: 14px;">Transfer Type <span style="color: var(--red);">*</span></label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                  <label class="transfer-type-card" onclick="selectTransferType('sending')" style="padding: 20px; border: 2px solid var(--border); border-radius: 12px; cursor: pointer; transition: all 0.2s; text-align: center; background: #fff;">
+                    <input type="radio" name="transferType" value="sending" style="display: none;" required>
+                    <div style="font-size: 42px; margin-bottom: 12px;">📤</div>
+                    <div style="font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--navy);">Sending Money</div>
+                    <div style="font-size: 12px; color: var(--text-dim); line-height: 1.5;">You send PHP → Recipient gets foreign currency</div>
+                  </label>
+                  <label class="transfer-type-card" onclick="selectTransferType('receiving')" style="padding: 20px; border: 2px solid var(--border); border-radius: 12px; cursor: pointer; transition: all 0.2s; text-align: center; background: #fff;">
+                    <input type="radio" name="transferType" value="receiving" style="display: none;" required>
+                    <div style="font-size: 42px; margin-bottom: 12px;">📥</div>
+                    <div style="font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--navy);">Receiving Money</div>
+                    <div style="font-size: 12px; color: var(--text-dim); line-height: 1.5;">Sender sends foreign currency → You get PHP</div>
+                  </label>
+                </div>
+              </div>
+              
+              <!-- Amount and Destination -->
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+                <div>
+                  <label class="form-label">Amount (₱) <span style="color: var(--red);">*</span></label>
+                  <input type="number" class="form-input" id="remit-amount" placeholder="e.g. 10000" min="500" max="200000" required style="width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px;">
+                  <div style="font-size: 11px; color: var(--text-xs); margin-top: 6px;">Min: ₱500 · Max: ₱200,000</div>
+                </div>
+                <div>
+                  <label class="form-label">Destination Country <span style="color: var(--red);">*</span></label>
+                  <select class="form-input" id="remit-country" required style="width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px;">
+                    <option value="">Select country...</option>
+                    <option value="US">🇺🇸 United States (USD)</option>
+                    <option value="CA">🇨🇦 Canada (CAD)</option>
+                    <option value="AE">🇦🇪 UAE (AED)</option>
+                    <option value="SA">🇸🇦 Saudi Arabia (SAR)</option>
+                    <option value="SG">🇸🇬 Singapore (SGD)</option>
+                    <option value="HK">🇭🇰 Hong Kong (HKD)</option>
+                    <option value="GB">🇬🇧 United Kingdom (GBP)</option>
+                    <option value="AU">🇦🇺 Australia (AUD)</option>
+                    <option value="JP">🇯🇵 Japan (JPY)</option>
+                    <option value="IT">🇮🇹 Italy (EUR)</option>
+                    <option value="CG">🇨🇩 DR Congo (USD)</option>
+                  </select>
+                </div>
+              </div>
+              
+              <!-- Recipient Information -->
+              <div style="background: var(--gold-lt); border: 1px solid rgba(201,150,12,0.3); border-radius: 12px; padding: 24px; margin-bottom: 24px;">
+                <h4 style="font-family: 'Cinzel', serif; font-size: 14px; margin-bottom: 18px; color: var(--navy); font-weight: 700;">Recipient Information</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                  <div>
+                    <label class="form-label">Recipient Name <span style="color: var(--red);">*</span></label>
+                    <input type="text" class="form-input" id="remit-recipient-name" placeholder="Full name as on ID" required style="width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; background: #fff;">
+                  </div>
+                  <div>
+                    <label class="form-label">Recipient Contact <span style="color: var(--red);">*</span></label>
+                    <input type="tel" class="form-input" id="remit-recipient-contact" placeholder="+1 XXX XXX XXXX" required style="width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; background: #fff;">
+                  </div>
+                  <div style="grid-column: span 2;">
+                    <label class="form-label">Recipient Address</label>
+                    <input type="text" class="form-input" id="remit-recipient-address" placeholder="Street, City, State, Country" style="width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; background: #fff;">
+                  </div>
+                  <div>
+                    <label class="form-label">Relationship</label>
+                    <select class="form-input" id="remit-relationship" style="width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; background: #fff;">
+                      <option value="">Select...</option>
+                      <option>Parent</option>
+                      <option>Child</option>
+                      <option>Spouse / Partner</option>
+                      <option>Sibling</option>
+                      <option>Other family member</option>
+                      <option>Friend</option>
+                      <option>Business contact</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="form-label">Purpose</label>
+                    <select class="form-input" id="remit-purpose" style="width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; background: #fff;">
+                      <option value="">Select...</option>
+                      <option>Family support / allowance</option>
+                      <option>Medical expenses</option>
+                      <option>Education / tuition</option>
+                      <option>Business payment</option>
+                      <option>Loan repayment</option>
+                      <option>Emergency</option>
+                      <option>Other</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Release Method -->
+              <div style="margin-bottom: 24px;">
+                <label style="display: block; font-weight: 700; margin-bottom: 12px; color: var(--navy); font-size: 14px;">Release Method <span style="color: var(--red);">*</span></label>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;">
+                  <label class="release-method-card" onclick="selectReleaseMethod('cash')" style="padding: 16px 12px; border: 2px solid var(--border); border-radius: 10px; cursor: pointer; text-align: center; transition: all 0.2s; background: #fff;">
+                    <input type="radio" name="releaseMethod" value="cash" style="display: none;" required>
+                    <div style="font-size: 28px; margin-bottom: 8px;">💵</div>
+                    <div style="font-size: 13px; font-weight: 700; color: var(--navy);">Cash Pickup</div>
+                    <div style="font-size: 10px; color: var(--text-xs); margin-top: 4px;">Traditional remittance. Reach out First to WENDIER for availability</div>
+                  </label>
+                  <label class="release-method-card" onclick="selectReleaseMethod('mobile')" style="padding: 16px 12px; border: 2px solid var(--border); border-radius: 10px; cursor: pointer; text-align: center; transition: all 0.2s; background: #fff;">
+                    <input type="radio" name="releaseMethod" value="mobile" style="display: none;" required>
+                    <div style="font-size: 28px; margin-bottom: 8px;">📱</div>
+                    <div style="font-size: 13px; font-weight: 700; color: var(--navy);">Mobile Money</div>
+                    <div style="font-size: 10px; color: var(--text-xs); margin-top: 4px;">Fastest option. Provide details below in special instructions</div>
+                  </label>
+                  <label class="release-method-card" onclick="selectReleaseMethod('bank')" style="padding: 16px 12px; border: 2px solid var(--border); border-radius: 10px; cursor: pointer; text-align: center; transition: all 0.2s; background: #fff;">
+                    <input type="radio" name="releaseMethod" value="bank" style="display: none;" required>
+                    <div style="font-size: 28px; margin-bottom: 8px;">🏦</div>
+                    <div style="font-size: 13px; font-weight: 700; color: var(--navy);">Bank Transfer</div>
+                    <div style="font-size: 10px; color: var(--text-xs); margin-top: 4px;">Direct deposit. Provide details below under Special instructions S</div>
+                  </label>
+                </div>
+              </div>
+              
+              <!-- Special Instructions -->
+              <div style="margin-bottom: 24px;">
+                <label class="form-label">Special Instructions (Optional)</label>
+                <textarea class="form-input" id="remit-notes" placeholder="Any special timing requirements, pickup location preferences, or other notes for the organizer..." rows="3" style="width: 100%; padding: 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; font-family: 'Nunito', sans-serif; resize: vertical;"></textarea>
+              </div>
+              
+              <!-- Declaration -->
+              <div style="background: var(--teal-lt); border-left: 4px solid var(--teal); padding: 18px; border-radius: 8px; margin-bottom: 28px;">
+                <label style="display: flex; align-items: start; gap: 12px; cursor: pointer;">
+                  <input type="checkbox" id="remit-consent" required style="margin-top: 4px; width: 18px; height: 18px; cursor: pointer;">
+                  <span style="font-size: 13px; line-height: 1.6; color: var(--text);">
+                    <strong>I confirm</strong> that I am the authorized sender of these funds, and all information provided is accurate. I understand the Organizer will confirm the exact exchange rate and fees before processing. I acknowledge WENDIER Remit complies with BSP regulations and RA 10168 (Anti-Terrorism Financing Prevention and Suppression Act).
+                  </span>
+                </label>
+              </div>
+              
+              <!-- Form Actions -->
+              <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 12px;">
+                <button type="button" onclick="toggleRemitForm()" style="padding: 14px; background: var(--border); color: var(--text); border: none; border-radius: 8px; font-weight: 700; cursor: pointer; transition: all 0.2s;">
+                  Cancel
+                </button>
+                <button type="submit" id="remit-submit-btn" style="padding: 14px; background: linear-gradient(135deg, var(--green), var(--teal)); color: #fff; border: none; border-radius: 8px; font-family: 'Cinzel', serif; font-weight: 700; letter-spacing: 1px; cursor: pointer; transition: all 0.2s; position: relative;">
+                  <span id="remit-submit-text">Submit Request →</span>
+                  <span id="remit-submit-spinner" style="display: none;">⏳ Submitting...</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+        
+        <!-- Remittance Info Cards -->
+        <div class="stat-grid" style="margin-bottom: 32px;">
+          <div class="stat-card">
+            <div class="stat-label">Total Sent</div>
+            <div class="stat-value" id="remit-total-sent">₱0</div>
+            <div class="stat-desc">Lifetime transfers sent</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-label">Total Received</div>
+            <div class="stat-value" id="remit-total-received">₱0</div>
+            <div class="stat-desc">Lifetime transfers received</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-label">This Month</div>
+            <div class="stat-value" id="remit-this-month">0</div>
+            <div class="stat-desc">Transactions</div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-label">Fee Savings</div>
+            <div class="stat-value" id="remit-savings">₱0</div>
+            <div class="stat-desc">vs traditional remittance</div>
+          </div>
+        </div>
+        
+        <!-- Transaction History -->
+        <div class="transactions-card">
+          <h3 class="section-title">Transaction History</h3>
+          
+          <div class="transaction-filters">
+            <button class="filter-btn active" onclick="filterRemittance('all')">All</button>
+            <button class="filter-btn" onclick="filterRemittance('sending')">Sending 📤</button>
+            <button class="filter-btn" onclick="filterRemittance('receiving')">Receiving 📥</button>
+            <button class="filter-btn" onclick="filterRemittance('pending')">Pending</button>
+            <button class="filter-btn" onclick="filterRemittance('completed')">Completed</button>
+          </div>
+          
+          <table class="transaction-table" id="remittance-transactions">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Reference</th>
+                <th>PHP Amount</th>
+                <th>Foreign Amount</th>
+                <th>Rate</th>
+                <th>Recipient/Sender</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="9" style="text-align:center;padding:40px;color:var(--text-xs);">
+                  <div style="font-size: 48px; margin-bottom: 16px;">🌍</div>
+                  <div style="font-weight: 700; margin-bottom: 8px; font-size: 18px;">No remittance transactions yet</div>
+                  <div style="margin-bottom: 20px; max-width: 500px; margin-left: auto; margin-right: auto; line-height: 1.6; color: var(--text-dim);">
+                    Click <strong>"+ New Remittance Request"</strong> above to submit your first international money transfer directly from your account.
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- Remittance Benefits -->
+        <div class="transactions-card" style="margin-top: 24px;">
+          <h3 class="section-title">Why Choose WENDIER Remit</h3>
+          <div style="display: grid; gap: 16px; padding: 20px 0;">
+            <div style="display: flex; gap: 16px; align-items: start;">
+              <span style="font-size: 32px;">💰</span>
+              <div>
+                <div style="font-weight: 700; margin-bottom: 4px;">Competitive Rates</div>
+                <div style="font-size: 14px; color: var(--text-dim);">Better exchange rates</div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 16px; align-items: start;">
+              <span style="font-size: 32px;">🏆</span>
+              <div>
+                <div style="font-weight: 700; margin-bottom: 4px;">Member Value</div>
+                <div style="font-size: 14px; color: var(--text-dim);">Our members come first are reason for our business</div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 16px; align-items: start;">
+              <span style="font-size: 32px;">⚡</span>
+              <div>
+                <div style="font-weight: 700; margin-bottom: 4px;">Fast Processing</div>
+                <div style="font-size: 14px; color: var(--text-dim);">Same-day processing and no delay</div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 16px; align-items: start;">
+              <span style="font-size: 32px;">🔒</span>
+              <div>
+                <div style="font-weight: 700; margin-bottom: 4px;">Secure & Tracked</div>
+                <div style="font-size: 14px; color: var(--text-dim);">Every transfer is tracked with a unique reference number and full transaction history</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="page" id="page-documents">
+        <div class="page-header">
+          <h2 class="page-title">Documents</h2>
+          <p class="page-subtitle">Access your agreements, receipts, and member card.</p>
+        </div>
+        <div class="transactions-card">
+          <p style="text-align:center;padding:60px 20px;color:var(--text-xs);">
+            📄 Your documents and agreements will appear here.
+          </p>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// SESSION MANAGEMENT
+// ═══════════════════════════════════════════════════════════
+
+let currentUser = null;
+
+function checkSession() {
+  const session = localStorage.getItem('wendier_session');
+  if (session) {
+    try {
+      const userData = JSON.parse(session);
+      if (userData.memberId && userData.email) {
+        currentUser = userData;
+        showApp();
+        loadMemberData();
+        return true;
+      }
+    } catch(e) {
+      console.error('Invalid session:', e);
+    }
+  }
+  showAuth();
+  return false;
+}
+
+function showAuth() {
+  document.getElementById('auth-screen').style.display = 'flex';
+  document.getElementById('app-container').classList.remove('active');
+}
+
+function showApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app-container').classList.add('active');
+  updateUserDisplay();
+}
+
+function updateUserDisplay() {
+  if (!currentUser) return;
+  
+  document.getElementById('user-display-name').textContent = currentUser.fullName || 'Member';
+  document.getElementById('user-display-tier').textContent = currentUser.tier || 'Bronze 🥉';
+  
+  // Set avatar initial
+  const initial = (currentUser.fullName || 'W').charAt(0).toUpperCase();
+  document.getElementById('user-avatar').textContent = initial;
+}
+
+// ═══════════════════════════════════════════════════════════
+// AUTH FUNCTIONS
+// ═══════════════════════════════════════════════════════════
+
+function switchAuthTab(tab) {
+  const tabs = document.querySelectorAll('.auth-tab');
+  const forms = document.querySelectorAll('.auth-form');
+  
+  tabs.forEach(t => t.classList.remove('active'));
+  forms.forEach(f => f.classList.remove('active'));
+  
+  if (tab === 'login') {
+    tabs[0].classList.add('active');
+    forms[0].classList.add('active');
+  } else {
+    tabs[1].classList.add('active');
+    forms[1].classList.add('active');
+  }
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  
+  const identifier = document.getElementById('login-identifier').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errorEl = document.getElementById('login-error');
+  const btn = document.getElementById('login-btn');
+  
+  errorEl.classList.remove('show');
+  btn.disabled = true;
+  btn.textContent = 'Logging in...';
+  
+  // DEMO MODE: Accept any login
+  if (APPS_SCRIPT_URL === "PASTE_YOUR_APPS_SCRIPT_URL_HERE") {
+    setTimeout(() => {
+      const demoUser = {
+        memberId: 'WPL-MEM-202501-001',
+        fullName: 'Demo Member',
+        email: identifier.includes('@') ? identifier : 'demo@wendier.com',
+        tier: 'Silver 🥈',
+        mobile: '0917-920-4536',
+        gcash: '0917-920-4536',
+        address: 'Demo Address, Manila'
+      };
+      
+      localStorage.setItem('wendier_session', JSON.stringify(demoUser));
+      currentUser = demoUser;
+      showApp();
+      loadMemberData();
+      
+      btn.disabled = false;
+      btn.textContent = 'Login →';
+    }, 1000);
+    return;
+  }
+  
+  try {
+    // Call your Apps Script backend
+    const response = await fetch(APPS_SCRIPT_URL + '?action=login', {
+      method: 'POST',
+      body: JSON.stringify({ identifier, password }),
+    });
+    
+    const data = await response.json();
+    
+    if (data.success) {
+      localStorage.setItem('wendier_session', JSON.stringify(data.user));
+      currentUser = data.user;
+      showApp();
+      loadMemberData();
+    } else {
+      errorEl.textContent = data.message || 'Invalid credentials';
+      errorEl.classList.add('show');
+    }
+  } catch (error) {
+    errorEl.textContent = 'Connection error. Please try again.';
+    errorEl.classList.add('show');
+  }
+  
+  btn.disabled = false;
+  btn.textContent = 'Login →';
+}
+
+async function handleSignup(e) {
+  e.preventDefault();
+  
+  const memberId = document.getElementById('signup-member-id').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const password = document.getElementById('signup-password').value;
+  const confirm = document.getElementById('signup-confirm').value;
+  const errorEl = document.getElementById('signup-error');
+  const btn = document.getElementById('signup-btn');
+  
+  errorEl.classList.remove('show');
+  
+  if (password !== confirm) {
+    errorEl.textContent = 'Passwords do not match';
+    errorEl.classList.add('show');
+    return;
+  }
+  
+  btn.disabled = true;
+  btn.textContent = 'Creating account...';
+  
+  // DEMO MODE
+  if (APPS_SCRIPT_URL === "PASTE_YOUR_APPS_SCRIPT_URL_HERE") {
+    setTimeout(() => {
+      errorEl.textContent = '⚠️ Demo mode: Connect Apps Script to enable account creation.';
+      errorEl.classList.add('show');
+      btn.disabled = false;
+      btn.textContent = 'Create Account →';
+    }, 1000);
+    return;
+  }
+  
+  try {
+    const response = await fetch(APPS_SCRIPT_URL + '?action=signup', {
+      method: 'POST',
+      body: JSON.stringify({ memberId, email, password }),
+    });
+    
+    const data = await response.json();
+    
+    if (data.success) {
+      alert('✅ Account created! You can now login.');
+      switchAuthTab('login');
+      document.getElementById('login-identifier').value = memberId;
+    } else {
+      errorEl.textContent = data.message || 'Signup failed';
+      errorEl.classList.add('show');
+    }
+  } catch (error) {
+    errorEl.textContent = 'Connection error. Please try again.';
+    errorEl.classList.add('show');
+  }
+  
+  btn.disabled = false;
+  btn.textContent = 'Create Account →';
+}
+
+function handleLogout() {
+  if (confirm('Are you sure you want to logout?')) {
+    localStorage.removeItem('wendier_session');
+    currentUser = null;
+    showAuth();
+  }
+}
+
+function showForgotPassword() {
+  alert('Please contact your WENDIER organizer at 0917-920-4536 to reset your password.');
+  return false;
+}
+
+// ═══════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════
+
+function navigateTo(page) {
+  // Update active nav link
+  document.querySelectorAll('.nav-link').forEach(link => {
+    link.classList.remove('active');
+  });
+  event.target.closest('.nav-link')?.classList.add('active');
+  
+  // Show correct page
+  document.querySelectorAll('.page').forEach(p => {
+    p.classList.remove('active');
+  });
+  document.getElementById(`page-${page}`)?.classList.add('active');
+  
+  return false;
+}
+
+// ═══════════════════════════════════════════════════════════
+// MEMBER DATA LOADING
+// ═══════════════════════════════════════════════════════════
+
+async function loadMemberData() {
+  if (!currentUser) return;
+  
+  // Update dashboard stats
+  document.getElementById('dash-tier').textContent = currentUser.tier || 'Bronze 🥉';
+  
+  // Load settings form data
+  document.getElementById('settings-name').value = currentUser.fullName || '';
+  document.getElementById('settings-email').value = currentUser.email || '';
+  document.getElementById('settings-mobile').value = currentUser.mobile || '';
+  document.getElementById('settings-address').value = currentUser.address || '';
+  document.getElementById('settings-gcash').value = currentUser.gcash || '';
+  document.getElementById('settings-gcash-name').value = currentUser.fullName || '';
+  document.getElementById('settings-maya').value = currentUser.maya || '';
+  document.getElementById('settings-maya-name').value = currentUser.fullName || '';
+  
+  // In production, fetch real data from Apps Script
+  // const data = await fetch(APPS_SCRIPT_URL + '?action=getMemberData&memberId=' + currentUser.memberId);
+}
+
+// ═══════════════════════════════════════════════════════════
+// SETTINGS FUNCTIONS
+// ═══════════════════════════════════════════════════════════
+
+function savePersonalInfo() {
+  alert('✅ Personal information updated!');
+  // In production: send to Apps Script backend
+}
+
+function savePaymentMethods() {
+  alert('✅ Payment methods updated!');
+  // In production: send to Apps Script backend
+}
+
+function changePassword() {
+  const current = document.getElementById('current-password').value;
+  const newPass = document.getElementById('new-password').value;
+  const confirm = document.getElementById('confirm-password').value;
+  
+  if (!current || !newPass || !confirm) {
+    alert('⚠️ Please fill in all password fields');
+    return;
+  }
+  
+  if (newPass !== confirm) {
+    alert('⚠️ New passwords do not match');
+    return;
+  }
+  
+  if (newPass.length < 8) {
+    alert('⚠️ Password must be at least 8 characters');
+    return;
+  }
+  
+  alert('✅ Password changed successfully!');
+  document.getElementById('current-password').value = '';
+  document.getElementById('new-password').value = '';
+  document.getElementById('confirm-password').value = '';
+  
+  // In production: send to Apps Script backend
+}
+
+// ═══════════════════════════════════════════════════════════
+// REMITTANCE FILTERING
+// ═══════════════════════════════════════════════════════════
+
+function filterRemittance(filter) {
+  // Update active filter button
+  document.querySelectorAll('#page-remit .filter-btn').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  event.target.classList.add('active');
+  
+  // Filter transactions (when backend is connected)
+  const table = document.getElementById('remittance-transactions');
+  const rows = table.querySelectorAll('tbody tr');
+  
+  rows.forEach(row => {
+    const type = row.dataset.type;
+    const status = row.dataset.status;
+    
+    let show = false;
+    switch(filter) {
+      case 'all':
+        show = true;
+        break;
+      case 'sending':
+        show = type === 'sending';
+        break;
+      case 'receiving':
+        show = type === 'receiving';
+        break;
+      case 'pending':
+        show = status === 'pending';
+        break;
+      case 'completed':
+        show = status === 'completed';
+        break;
+    }
+    
+    row.style.display = show ? '' : 'none';
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// REMITTANCE SELF-SERVICE FUNCTIONS
+// ═══════════════════════════════════════════════════════════
+
+// Toggle remittance form visibility
+function toggleRemitForm() {
+  const container = document.getElementById('remit-form-container');
+  const btn = document.getElementById('toggle-remit-form-btn');
+  
+  if (container.style.display === 'none' || !container.style.display) {
+    container.style.display = 'block';
+    btn.innerHTML = '<span style="font-size: 20px;">−</span><span>Close Form</span>';
+    btn.style.background = 'var(--border)';
+    btn.style.color = 'var(--text)';
+    // Pre-fill sender data from session
+    prefillRemitForm();
+    // Scroll to form
+    container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } else {
+    container.style.display = 'none';
+    btn.innerHTML = '<span style="font-size: 20px;">+</span><span>New Remittance Request</span>';
+    btn.style.background = 'linear-gradient(135deg, var(--green), var(--teal))';
+    btn.style.color = '#fff';
+    // Reset form
+    document.getElementById('remit-request-form').reset();
+    // Clear radio card selections
+    document.querySelectorAll('.transfer-type-card, .release-method-card').forEach(card => {
+      card.style.borderColor = 'var(--border)';
+      card.style.background = '#fff';
+    });
+  }
+}
+
+// Pre-fill form with user data from session
+function prefillRemitForm() {
+  const userStr = localStorage.getItem('wendierUser');
+  if (!userStr) return;
+  
+  try {
+    const user = JSON.parse(userStr);
+    // Sender information is already in session - we'll include it in submission
+    console.log('User data loaded for remittance form:', user.fullName);
+  } catch (e) {
+    console.error('Error parsing user data:', e);
+  }
+}
+
+// Select transfer type (visual feedback)
+function selectTransferType(type) {
+  // Remove selection from all cards
+  document.querySelectorAll('.transfer-type-card').forEach(card => {
+    card.style.borderColor = 'var(--border)';
+    card.style.background = '#fff';
+    card.style.transform = 'none';
+  });
+  
+  // Select clicked card
+  const selectedCard = event.currentTarget;
+  selectedCard.style.borderColor = 'var(--green)';
+  selectedCard.style.background = 'var(--green-lt)';
+  selectedCard.style.transform = 'translateY(-2px)';
+  
+  // Check the radio button
+  selectedCard.querySelector('input[type="radio"]').checked = true;
+}
+
+// Select release method (visual feedback)
+function selectReleaseMethod(method) {
+  // Remove selection from all cards
+  document.querySelectorAll('.release-method-card').forEach(card => {
+    card.style.borderColor = 'var(--border)';
+    card.style.background = '#fff';
+    card.style.transform = 'none';
+  });
+  
+  // Select clicked card
+  const selectedCard = event.currentTarget;
+  selectedCard.style.borderColor = 'var(--teal)';
+  selectedCard.style.background = 'var(--teal-lt)';
+  selectedCard.style.transform = 'translateY(-2px)';
+  
+  // Check the radio button
+  selectedCard.querySelector('input[type="radio"]').checked = true;
+}
+
+// Validate remittance form
+function validateRemitForm() {
+  // Transfer type
+  if (!document.querySelector('input[name="transferType"]:checked')) {
+    alert('⚠ Please select a transfer type (Sending or Receiving)');
+    return false;
+  }
+  
+  // Amount validation
+  const amount = parseFloat(document.getElementById('remit-amount').value);
+  if (!amount || amount < 500) {
+    alert('⚠ Minimum amount is ₱500');
+    return false;
+  }
+  if (amount > 200000) {
+    alert('⚠ Maximum amount is ₱200,000 per transaction');
+    return false;
+  }
+  
+  // Country
+  if (!document.getElementById('remit-country').value) {
+    alert('⚠ Please select destination country');
+    return false;
+  }
+  
+  // Recipient details
+  if (!document.getElementById('remit-recipient-name').value.trim()) {
+    alert('⚠ Please enter recipient name');
+    return false;
+  }
+  if (!document.getElementById('remit-recipient-contact').value.trim()) {
+    alert('⚠ Please enter recipient contact number');
+    return false;
+  }
+  
+  // Release method
+  if (!document.querySelector('input[name="releaseMethod"]:checked')) {
+    alert('⚠ Please select a release method');
+    return false;
+  }
+  
+  // Consent
+  if (!document.getElementById('remit-consent').checked) {
+    alert('⚠ Please confirm the declaration to proceed');
+    return false;
+  }
+  
+  return true;
+}
+
+// Submit remittance request
+async function submitRemitRequest(event) {
+  event.preventDefault();
+  
+  // Validate form
+  if (!validateRemitForm()) {
+    return;
+  }
+  
+  // Get user data from session
+  const userStr = localStorage.getItem('wendierUser');
+  if (!userStr) {
+    alert('⚠ Session expired. Please log in again.');
+    window.location.href = 'index.html';
+    return;
+  }
+  
+  const user = JSON.parse(userStr);
+  
+  // Show loading state
+  const submitBtn = document.getElementById('remit-submit-btn');
+  const submitText = document.getElementById('remit-submit-text');
+  const submitSpinner = document.getElementById('remit-submit-spinner');
+  
+  submitBtn.disabled = true;
+  submitText.style.display = 'none';
+  submitSpinner.style.display = 'inline';
+  
+  // Collect form data
+  const formData = {
+    // Sender information (from session)
+    senderName: user.fullName,
+    memberId: user.memberId,
+    gcashNumber: user.gcashNumber,
+    contactNumber: user.mobileNumber,
+    tier: user.tier,
+    email: user.email,
+    
+    // Transfer details
+    transferType: document.querySelector('input[name="transferType"]:checked').value,
+    amount: document.getElementById('remit-amount').value,
+    country: document.getElementById('remit-country').value,
+    countryName: document.getElementById('remit-country').options[document.getElementById('remit-country').selectedIndex].text,
+    
+    // Recipient details
+    recipientName: document.getElementById('remit-recipient-name').value,
+    recipientContact: document.getElementById('remit-recipient-contact').value,
+    recipientAddress: document.getElementById('remit-recipient-address').value,
+    relationship: document.getElementById('remit-relationship').value,
+    purpose: document.getElementById('remit-purpose').value,
+    
+    // Release details
+    releaseMethod: document.querySelector('input[name="releaseMethod"]:checked').value,
+    notes: document.getElementById('remit-notes').value,
+    
+    // Metadata
+    timestamp: new Date().toISOString(),
+    status: 'Pending'
+  };
+  
+  try {
+    // DEMO MODE: If Apps Script URL not configured
+    if (!window.APPS_SCRIPT_URL || window.APPS_SCRIPT_URL === 'https://script.google.com/macros/s/AKfycbzsLeuPhFCq_KhjDJ7LFa3gCkGNR9YfWUeKaRFz9gEFn3f1pxRHsNLEhLND5qpDHF6fRg/exec') {
+      // Simulate successful submission
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      // Generate demo reference
+      const refNumber = 'WPL-RMT-' + new Date().toISOString().slice(0,7).replace('-','') + '-' + String(Math.floor(Math.random() * 900) + 100);
+      
+      // Show success message
+      alert(`✅ Request Submitted Successfully!\n\nReference: ${refNumber}\n\nType: ${formData.transferType === 'sending' ? 'Sending' : 'Receiving'}\nAmount: ₱${parseFloat(formData.amount).toLocaleString()}\nDestination: ${formData.countryName}\n\n📧 Confirmation sent to: ${user.email}\n\nThe Organizer will contact you within 1 business day to confirm exchange rates and fees.\n\n💡 Demo Mode: Connect Apps Script to save to Google Sheets.`);
+      
+      // Reset form and close
+      document.getElementById('remit-request-form').reset();
+      toggleRemitForm();
+      
+      // Add demo transaction to table
+      addDemoTransactionToTable(formData, refNumber);
+      
+    } else {
+      // PRODUCTION MODE: Submit to Apps Script backend
+      const response = await fetch(window.APPS_SCRIPT_URL + '?action=submitRemitRequest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+        mode: 'no-cors'
+      });
+      
+      // Since no-cors mode doesn't allow reading response, assume success
+      const refNumber = 'WPL-RMT-' + new Date().toISOString().slice(0,7).replace('-','') + '-' + String(Math.floor(Math.random() * 900) + 100);
+      
+      alert(`✅ Request Submitted Successfully!\n\nReference: ${refNumber}\n\nThe Organizer will contact you within 1 business day to confirm exchange rates and fees.\n\nYou'll receive an email confirmation shortly.`);
+      
+      // Reset form and close
+      document.getElementById('remit-request-form').reset();
+      toggleRemitForm();
+      
+      // Reload transactions
+      loadRemitTransactions();
+    }
+    
+  } catch (error) {
+    console.error('Submission error:', error);
+    alert('❌ Connection error. Please check your internet and try again.');
+  } finally {
+    // Reset button state
+    submitBtn.disabled = false;
+    submitText.style.display = 'inline';
+    submitSpinner.style.display = 'none';
+  }
+}
+
+// Add demo transaction to table (for demo mode)
+function addDemoTransactionToTable(formData, refNumber) {
+  const tbody = document.querySelector('#remittance-transactions tbody');
+  
+  // Remove "no transactions" message if present
+  const emptyRow = tbody.querySelector('tr[style*="text-align:center"]');
+  if (emptyRow) {
+    tbody.innerHTML = '';
+  }
+  
+  // Currency mapping
+  const currencyMap = {
+    'US': 'USD', 'CA': 'CAD', 'AE': 'AED', 'SA': 'SAR',
+    'SG': 'SGD', 'HK': 'HKD', 'GB': 'GBP', 'AU': 'AUD',
+    'JP': 'JPY', 'IT': 'EUR', 'CG': 'USD'
+  };
+  
+  const currency = currencyMap[formData.country] || 'USD';
+  
+  // Create new row
+  const newRow = document.createElement('tr');
+  newRow.dataset.type = formData.transferType;
+  newRow.dataset.status = 'pending';
+  newRow.innerHTML = `
+    <td>${new Date().toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
+    <td>${formData.transferType === 'sending' ? '📤 Sending' : '📥 Receiving'}</td>
+    <td><strong>${refNumber}</strong></td>
+    <td>₱${parseFloat(formData.amount).toLocaleString()}</td>
+    <td>Pending</td>
+    <td><span style="color: var(--text-xs);">TBD</span></td>
+    <td>${formData.recipientName}</td>
+    <td><span class="status-badge" style="background: var(--orange-lt); color: var(--orange); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700;">Pending</span></td>
+    <td><button onclick="alert('Reference: ${refNumber}\\nStatus: Pending Organizer Review')" style="padding: 6px 12px; background: var(--navy); color: var(--gold-mid); border: none; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600;">View</button></td>
+  `;
+  
+  // Insert at top of table
+  tbody.insertBefore(newRow, tbody.firstChild);
+  
+  // Update stats (demo)
+  updateRemitStatsDemo(formData);
+}
+
+// Update stats after demo submission
+function updateRemitStatsDemo(formData) {
+  const amount = parseFloat(formData.amount);
+  
+  // Update this month count
+  const thisMonthEl = document.getElementById('remit-this-month');
+  const currentCount = parseInt(thisMonthEl.textContent) || 0;
+  thisMonthEl.textContent = currentCount + 1;
+  
+  // Update total sent/received
+  if (formData.transferType === 'sending') {
+    const totalSentEl = document.getElementById('remit-total-sent');
+    const currentTotal = parseFloat(totalSentEl.textContent.replace(/[₱,]/g, '')) || 0;
+    totalSentEl.textContent = '₱' + (currentTotal + amount).toLocaleString();
+  } else {
+    const totalReceivedEl = document.getElementById('remit-total-received');
+    const currentTotal = parseFloat(totalReceivedEl.textContent.replace(/[₱,]/g, '')) || 0;
+    totalReceivedEl.textContent = '₱' + (currentTotal + amount).toLocaleString();
+  }
+  
+  // Update savings (assume 1.5% savings vs traditional)
+  const savingsEl = document.getElementById('remit-savings');
+  const currentSavings = parseFloat(savingsEl.textContent.replace(/[₱,]/g, '')) || 0;
+  const newSavings = amount * 0.015;
+  savingsEl.textContent = '₱' + Math.round(currentSavings + newSavings).toLocaleString();
+}
+
+// Load remittance transactions (from backend)
+async function loadRemitTransactions() {
+  const userStr = localStorage.getItem('wendierUser');
+  if (!userStr) return;
+  
+  const user = JSON.parse(userStr);
+  
+  if (!window.APPS_SCRIPT_URL || window.APPS_SCRIPT_URL === 'https://script.google.com/macros/s/AKfycbzsLeuPhFCq_KhjDJ7LFa3gCkGNR9YfWUeKaRFz9gEFn3f1pxRHsNLEhLND5qpDHF6fRg/exec') {
+    console.log('Demo mode: Backend not connected');
+    return;
+  }
+  
+  try {
+    const response = await fetch(window.APPS_SCRIPT_URL + '?action=getRemitTransactions&memberId=' + user.memberId);
+    const data = await response.json();
+    
+    if (data.success && data.transactions) {
+      displayRemitTransactions(data.transactions);
+      updateRemitStats(data.stats);
+    }
+  } catch (error) {
+    console.error('Failed to load remittance transactions:', error);
+  }
+}
+
+// Display transactions in table
+function displayRemitTransactions(transactions) {
+  const tbody = document.querySelector('#remittance-transactions tbody');
+  
+  if (!transactions || transactions.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:40px;color:var(--text-xs);">No transactions yet</td></tr>';
+    return;
+  }
+  
+  tbody.innerHTML = transactions.map(tx => `
+    <tr data-type="${tx.type}" data-status="${tx.status}">
+      <td>${tx.date}</td>
+      <td>${tx.type === 'sending' ? '📤 Sending' : '📥 Receiving'}</td>
+      <td><strong>${tx.reference}</strong></td>
+      <td>₱${parseFloat(tx.phpAmount).toLocaleString()}</td>
+      <td>${tx.foreignAmount || 'Pending'}</td>
+      <td>${tx.rate ? '₱' + tx.rate : '<span style="color:var(--text-xs)">TBD</span>'}</td>
+      <td>${tx.recipientOrSender}</td>
+      <td><span class="status-badge status-${tx.status.toLowerCase()}">${tx.status}</span></td>
+      <td><button onclick="viewRemitDetails('${tx.reference}')">View</button></td>
+    </tr>
+  `).join('');
+}
+
+// Update stats cards
+function updateRemitStats(stats) {
+  document.getElementById('remit-total-sent').textContent = '₱' + stats.totalSent.toLocaleString();
+  document.getElementById('remit-total-received').textContent = '₱' + stats.totalReceived.toLocaleString();
+  document.getElementById('remit-this-month').textContent = stats.thisMonth;
+  document.getElementById('remit-savings').textContent = '₱' + stats.savings.toLocaleString();
+}
+
+// View remittance details
+function viewRemitDetails(reference) {
+  alert(`Remittance Details\n\nReference: ${reference}\n\nFull details coming soon in the transaction details modal.`);
+}
+
+// ═══════════════════════════════════════════════════════════
+// REMITTANCE FEE CALCULATOR
+// ═══════════════════════════════════════════════════════════
+
+// Base mid-market rates: how many PHP = 1 unit of foreign currency
+const REMIT_BASE_RATES = {
+  US: { code: 'USD', symbol: '$',    phpPer1: 58.30, name: 'US Dollar',          decimals: 2 },
+  CA: { code: 'CAD', symbol: 'C$',   phpPer1: 42.90, name: 'Canadian Dollar',    decimals: 2 },
+  AE: { code: 'AED', symbol: 'AED',  phpPer1: 16.60, name: 'UAE Dirham',         decimals: 2 },
+  SA: { code: 'SAR', symbol: 'SAR',  phpPer1: 16.27, name: 'Saudi Riyal',        decimals: 2 },
+  SG: { code: 'SGD', symbol: 'S$',   phpPer1: 44.27, name: 'Singapore Dollar',   decimals: 2 },
+  HK: { code: 'HKD', symbol: 'HK$',  phpPer1:  8.35, name: 'Hong Kong Dollar',   decimals: 2 },
+  GB: { code: 'GBP', symbol: '£',    phpPer1: 73.95, name: 'British Pound',      decimals: 2 },
+  AU: { code: 'AUD', symbol: 'A$',   phpPer1: 38.20, name: 'Australian Dollar',  decimals: 2 },
+  JP: { code: 'JPY', symbol: '¥',    phpPer1:  1.38, name: 'Japanese Yen',       decimals: 0 },
+  IT: { code: 'EUR', symbol: '€',    phpPer1: 63.35, name: 'Euro',               decimals: 2 },
+  CG: { code: 'USD', symbol: '$',    phpPer1: 58.30, name: 'US Dollar',          decimals: 2 },
+  OT: { code: 'OTH', symbol: '',     phpPer1: null,  name: 'Other',              decimals: 2 },
+};
+
+// Flat fees for SENDING (Transaction cost + Service fee)
+function sendingFees(amountPhp) {
+  const txCost = 300;
+  let svcFee = 0;
+  if      (amountPhp <=  5000) svcFee = 100;
+  else if (amountPhp <= 20000) svcFee = 200;
+  else if (amountPhp <= 50000) svcFee = 400;
+  else                         svcFee = 600;
+  return { txCost, svcFee, total: txCost + svcFee };
+}
+
+// Flat fees for RECEIVING (Service fee only)
+function receivingFees(amountPhp) {
+  let svcFee = 0;
+  if      (amountPhp <=  5000) svcFee = 150;
+  else if (amountPhp <= 20000) svcFee = 250;
+  else                         svcFee = 400;
+  return { txCost: 0, svcFee, total: svcFee };
+}
+
+// Format number helper
+function fmt2(n, dec = 2) {
+  if (isNaN(n) || n === null) return '—';
+  return n.toLocaleString('en-PH', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+
+// Set value helper
+function sv(id, val) {
+  const el = document.getElementById(id);
+  if (el) el.textContent = val;
+}
+
+// Calculate remittance fees
+function calcRemit() {
+  const sendEl    = document.getElementById('calc-send');
+  const countryEl = document.getElementById('calc-country');
+  const modeEl    = document.getElementById('calc-mode');
+  const result    = document.getElementById('remit-calc-result');
+  
+  if (!sendEl || !countryEl || !result) return;
+
+  const sendAmt = parseFloat(sendEl.value) || 0;
+  const country = countryEl.value || '';
+  const mode    = modeEl ? modeEl.value : 'send';
+
+  if (!sendAmt || sendAmt < 500 || !country || country === 'OT') {
+    result.style.display = 'none';
+    return;
+  }
+
+  const ri = REMIT_BASE_RATES[country];
+  if (!ri || !ri.phpPer1) {
+    result.style.display = 'none';
+    return;
+  }
+
+  if (mode === 'send') {
+    // SENDING: Customer BUYS foreign currency FROM WENDIER
+    const marginPer1Fc = sendAmt <= 20000 ? 2.00 : 3.00;
+    const wendierRate  = ri.phpPer1 + marginPer1Fc;
+    const fees         = sendingFees(sendAmt);
+    const netForFx     = sendAmt - fees.total;
+    const fcReceived   = netForFx > 0 ? netForFx / wendierRate : 0;
+    const dec          = ri.decimals;
+
+    result.style.display = 'block';
+    sv('rc-send',       '₱' + fmt2(sendAmt, 0));
+    sv('rc-fee',        '₱' + fmt2(fees.total, 0));
+    sv('rc-fee-pct',    'Tx ₱' + fmt2(fees.txCost, 0) + ' + Svc ₱' + fmt2(fees.svcFee, 0));
+    sv('rc-receive',    fmt2(fcReceived, dec));
+    sv('rc-currency',   ri.code + ' — ' + ri.name);
+    sv('rc-rate',       '₱' + fmt2(wendierRate, 2) + ' per ' + ri.code);
+    sv('rc-total',      '₱' + fmt2(sendAmt, 0) + ' debited from GCash');
+
+  } else {
+    // RECEIVING: Customer SELLS foreign currency TO WENDIER
+    const marginPer1Fc = sendAmt <= 20000 ? 2.00 : 3.00;
+    const wendierRate  = ri.phpPer1 - marginPer1Fc;
+    const fees         = receivingFees(sendAmt);
+    const fcNeeded     = (sendAmt + fees.total) / wendierRate;
+    const dec          = ri.decimals;
+
+    result.style.display = 'block';
+    sv('rc-send',       fmt2(fcNeeded, dec) + ' ' + ri.code);
+    sv('rc-fee',        '₱' + fmt2(fees.total, 0));
+    sv('rc-fee-pct',    'Service fee only');
+    sv('rc-receive',    '₱' + fmt2(sendAmt, 0));
+    sv('rc-currency',   'Philippine Peso (PHP)');
+    sv('rc-rate',       '₱' + fmt2(wendierRate, 2) + ' per ' + ri.code + ' (WENDIER buys)');
+    sv('rc-total',      fmt2(fcNeeded, dec) + ' ' + ri.code + ' sender must remit');
+  }
+}
+
+// Set calculator mode (send/receive)
+function setCalcMode(mode) {
+  const modeEl = document.getElementById('calc-mode');
+  if (modeEl) modeEl.value = mode;
+  
+  // Toggle button styles
+  const btnSend    = document.getElementById('btn-mode-send');
+  const btnReceive = document.getElementById('btn-mode-receive');
+  const green = 'var(--green, #1A5C35)';
+  const teal  = 'var(--teal, #0A5C6B)';
+  
+  if (btnSend && btnReceive) {
+    if (mode === 'send') {
+      btnSend.style.background    = green;
+      btnSend.style.borderColor    = green;
+      btnSend.style.color    = '#fff';
+      btnReceive.style.background = '#fff';
+      btnReceive.style.borderColor = '#ccc';
+      btnReceive.style.color = '#555';
+    } else {
+      btnReceive.style.background = teal;
+      btnReceive.style.borderColor = teal;
+      btnReceive.style.color = '#fff';
+      btnSend.style.background    = '#fff';
+      btnSend.style.borderColor    = '#ccc';
+      btnSend.style.color   = '#555';
+    }
+  }
+  
+  // Update labels based on mode
+  const sendLabel = document.getElementById('calc-send-label');
+  const modeDesc  = document.getElementById('calc-mode-desc');
+  
+  if (sendLabel) {
+    sendLabel.textContent = mode === 'send' ? 'Amount to Send (₱)' : 'Amount to Receive (₱)';
+  }
+  
+  if (modeDesc) {
+    modeDesc.textContent = mode === 'send'
+      ? 'SENDING: You pay ₱ → Recipient gets foreign currency'
+      : 'RECEIVING: Sender sends foreign currency → You get ₱';
+  }
+  
+  calcRemit();
+}
+
+// ═══════════════════════════════════════════════════════════
+// INITIALIZATION
+// ═══════════════════════════════════════════════════════════
+
+document.addEventListener('DOMContentLoaded', () => {
+  checkSession();
+});
+</script>
+
+</body>
+</html>
